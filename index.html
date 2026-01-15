@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Paraiso Bar Voucher</title>
+</head>
+
+<body style="background:black;color:white;text-align:center;font-family:Arial;padding:30px;">
+
+<img src="https://YOUR_LOGO_IMAGE_URL" width="180">
+
+<h1>Paraiso Bar</h1>
+<p>1752 Bath Avenue<br>Brooklyn NY 11214</p>
+
+<h2>Free welcome cocktail, beer or shot with any purchase</h2>
+
+<button id="redeemBtn" onclick="redeem()" style="font-size:22px;padding:15px 30px;">
+REDEEM
+</button>
+
+<h1 id="code"></h1>
+
+<p style="font-size:12px;">Valid until Feb 14, 2026</p>
+
+<script>
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwlDFU_E4JTx6QjjRy26GBVLwrRSeQid4LzqgOK4UtyQ47LwE9_Sp3pJM3_4yjQ85AK/exec";
+const USED_KEY = "paraiso_redeemed_code";
+
+window.onload = () => {
+  const savedCode = localStorage.getItem(USED_KEY);
+  if (savedCode) {
+    document.getElementById("code").innerText = savedCode;
+    const btn = document.getElementById("redeemBtn");
+    btn.disabled = true;
+    btn.innerText = "ALREADY REDEEMED";
+  }
+};
+
+function redeem(){
+  if (localStorage.getItem(USED_KEY)) return;
+
+  const code = "PAR-" + Math.random().toString(36).substring(2,8).toUpperCase();
+  document.getElementById("code").innerText = code;
+
+  localStorage.setItem(USED_KEY, code);
+
+  const btn = document.getElementById("redeemBtn");
+  btn.disabled = true;
+  btn.innerText = "REDEEMED";
+
+  fetch(GOOGLE_SCRIPT_URL, {
+    method: "POST",
+    body: JSON.stringify({
+      code: code,
+      device: navigator.userAgent
+    })
+  });
+}
+</script>
+
+</body>
+</html>
